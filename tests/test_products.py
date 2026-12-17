@@ -1,27 +1,7 @@
 import pytest
-from playwright.sync_api import Page, expect
+from playwright.sync_api import expect
 
-from pages.login_page import LoginPage
 from pages.products_page import ProductsPage
-from utils.json_reader import read_json
-
-
-login_data = read_json("login_data.json")
-
-
-@pytest.fixture
-def logged_in_user(page: Page):
-
-    login_page = LoginPage(page)
-    valid_user = login_data["valid_login"]
-
-    login_page.navigate()
-    login_page.login(
-        valid_user["username"],
-        valid_user["password"]
-    )
-
-    return page
 
 
 @pytest.mark.products
