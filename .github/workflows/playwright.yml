@@ -1,0 +1,64 @@
+name: Playwright Pytest CI/CD
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    timeout-minutes: 60
+    runs-on: ubuntu-24.04
+
+    steps:
+      # 1. Checkout repository
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Set up Python
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: requirements.txt
+
+      # 3. Install dependencies
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      # 4. Install Playwright browser
+      - name: Install Playwright Browsers
+        run: python -m playwright install --with-deps chromium
+
+      # 5. Create report directory
+      - name: Create report directory
+        run: mkdir -p reports
+
+      # 6. Execute tests and generate reports
+      - name: Run Pytest suite
+        run: |
+          python -m pytest -n 2 \
+            --tracing=retain-on-failure \
+            --screenshot=only-on-failure \
+            --html=reports/report.html \
+            --self-contained-html \
+            --junitxml=reports/junit-report.xml
+
+      # 7. Upload HTML reports, XML reports and debugging evidence
+      - name: Upload test reports and artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-test-reports
+          path: |
+            reports/
+            test-results/
+          retention-days: 14
+          if-no-files-found: warn

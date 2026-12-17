@@ -1,46 +1,45 @@
-Phase 5 — Login automation
+import time
 
-Negative login tests, parametrization, reusable assertions.
-In progress
+# Selenium Online Compiler (Python)
 
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.wait import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
 
+driver = webdriver.Chrome()
+driver.get("https://www.saucedemo.com")
+print("Title: " + driver.title)
+print("URL: " + driver.current_url)
+driver.maximize_window()
+username = driver.find_element(By.ID,"user-name")
+username.send_keys("standard_user")
 
-Phase 6 — Framework architecture
+password = driver.find_element(By.ID,"password")
+password.send_keys("secret_sauce")
 
-External test data, configuration management, environment variables, POM for products/cart/checkout.
+login = driver.find_element(By.ID,"login-button")
+login.click()
 
-
-
-Phase 7 — Advanced Playwright
-
-Multiple browsers, parallel execution, screenshots, traces, retries, logging, Allure reports.
-
-
-
-Phase 8 — GitHub Actions CI/CD
-
-Automatically execute tests when code is pushed or a pull request is created.
-
-
-
-Phase 9 — Cloud execution
-
-Run automation on cloud-hosted runners; understand AWS infrastructure and cloud browser execution.
+wait = WebDriverWait(driver,10)
 
 
+products = wait.until(EC.visibility_of_all_elements_located((By.CLASS_NAME,"inventory_item")))
+total_number_of_products = len(products)
+assert total_number_of_products == 6, f"Expected 6 products,but found  {total_number_of_products}"
 
-Phase 10 — Secure credentials
+products_name = driver.find_elements(By.CLASS_NAME,"inventory_item_name")
+for product in products_name:
+    print(product.text)
 
-GitHub Secrets first, then AWS Secrets Manager as an advanced exercise.
+backpack_add_cart = driver.find_element(By.XPATH,"//button[@data-test='add-to-cart-sauce-labs-backpack']")
+backpack_add_cart.click()
 
+cart = wait.until(EC.visibility_of_element_located((By.XPATH,"//*[@data-test='shopping-cart-link']")))
+cart.click()
+cart_quantity = driver.find_element(By.CLASS_NAME,"cart_quantity")
+assert cart_quantity.text == "1"
+print("cart quantity verified")
+assert driver.find_element(By.CLASS_NAME,"inventory_item_name").text == "Sauce Labs Backpack","product name is Sauce Labs Backpack"
 
-
-Phase 11 — API automation
-
-Integrate DummyJSON API testing with our Playwright/Pytest framework.
-
-
-
-Phase 12 — Product-company readiness
-
-End-to-end regression, reporting, code review, documentation and interview preparation
+driver.quit()
